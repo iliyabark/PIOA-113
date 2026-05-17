@@ -1,4 +1,5 @@
-from .backend.memory import create_record, select_record
+from .backend.memory import BookTable
+from .backend.errors import InvalidAgeError, DuplicateIDError
 
 
 def _print_menu() -> None:
@@ -39,7 +40,7 @@ def _print_records(records: list[tuple]) -> None:
         print(f"{r[0]:<5} {r[1]:<25} {r[2]:<20} {r[3]:<6} {r[4]}")
 
 
-def _add_book() -> None:
+def _add_book(table: BookTable) -> None:
     print("\nДобавление книги")
     book_id = _read_int("id: ")
     title = input("Название: ").strip()
@@ -48,18 +49,18 @@ def _add_book() -> None:
     genre = input("Жанр: ").strip()
 
     try:
-        record = create_record(book_id, title, author, year, genre)
+        record = table.create_record(book_id, title, author, year, genre)
         print(f"Книга добавлена: {record}")
-    except ValueError as e:
+    except (InvalidAgeError, DuplicateIDError) as e:
         print(f"Ошибка: {e}")
 
 
-def _show_all() -> None:
+def _show_all(table: BookTable) -> None:
     print("\nВсе книги:")
-    _print_records(select_record())
+    _print_records(table.select_record())
 
 
-def _find_by_filter() -> None:
+def _find_by_filter(table: BookTable) -> None:
     print("\nПоиск (Enter = пропустить поле)")
     book_id = _read_optional_int("id: ")
     title = input("Название: ").strip() or None
@@ -67,7 +68,7 @@ def _find_by_filter() -> None:
     year = _read_optional_int("Год: ")
     genre = input("Жанр: ").strip() or None
 
-    records = select_record(
+    records = table.select_record(
         book_id=book_id,
         title=title,
         author=author,
@@ -79,16 +80,18 @@ def _find_by_filter() -> None:
 
 def run() -> None:
     """Запускает главный цикл интерфейса."""
+    table = BookTable()
+
     while True:
         _print_menu()
         action = input("Выберите действие: ").strip()
 
         if action == "1":
-            _add_book()
+            _add_book(table)
         elif action == "2":
-            _show_all()
+            _show_all(table)
         elif action == "3":
-            _find_by_filter()
+            _find_by_filter(table)
         elif action == "0":
             print("Выход.")
             break
