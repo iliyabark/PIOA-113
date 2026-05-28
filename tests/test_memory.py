@@ -1,6 +1,12 @@
 import unittest
 from src.db.backend.memory import MemoryDatabase
-from src.db.backend.errors import TableNotFoundError, TableAlreadyExistsError
+from src.db.backend.errors import (
+    TableNotFoundError,
+    TableAlreadyExistsError,
+    MissingColumnError,
+    UnknownColumnError,
+)
+from src.db.backend.table import Table
 
 
 class TestMemoryDatabase(unittest.TestCase):
@@ -31,3 +37,36 @@ class TestMemoryDatabase(unittest.TestCase):
     def test_select_empty(self):
         records = self.db.select_records("books")
         self.assertEqual(records, [])
+
+    def test_select_multiple_filters(self):
+        self.db.insert_record("books", {"book_id": 1, "title": "Книга1", "author": "Автор1", "year": 2000, "genre": "Роман"})
+        self.db.insert_record("books", {"book_id": 2, "title": "Книга2", "author": "Автор1", "year": 2001, "genre": "Роман"})
+        records = self.db.select_records("books", author="Автор1", genre="Роман")
+        self.assertEqual(len(records), 2)
+
+
+class TestTable(unittest.TestCase):
+
+    def test_missing_column(self):
+        table = Table(("book_id", "title"))
+        with self.assertRaises(MissingColumnError):
+            table.insert_record({"book_id": 1})
+
+    def test_unknown_column(self):
+        table = Table(("book_id", "title"))
+        with self.assertRaises(UnknownColumnError):
+            table.insert_record({"book_id": 1, "title": "Книга", "unknown": "поле"})
+
+    def test_unknown_filter(self):
+        table = Table(("book_id", "title"))
+        with self.assertRaises(UnknownColumnError):
+            table.select_records(unknown="value")
+
+    def test_select_with_records(self):
+        table = Table(("book_id", "title"), [{"book_id": 1, "title": "Книга1"}])
+        records = table.select_records()
+        self.assertEqual(records, [{"book_id": 1, "title": "Книга1"}])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -30,3 +30,5 @@ class Table:
             return [r.copy() for r in self.records]
 
         return [r.copy() for r in self.records if all(r.get(k) == v for k, v in filters.items())]
+    
+    

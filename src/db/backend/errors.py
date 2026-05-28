@@ -15,3 +15,5 @@ class UnknownColumnError(DatabaseError):
 
 class InvalidStorageDataError(DatabaseError):
     """Повреждённые данные в файле."""
+
+    

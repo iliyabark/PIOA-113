@@ -41,3 +41,5 @@ class FileDatabase(Database):
         if "columns" not in data or "records" not in data:
             raise InvalidStorageDataError("Файл таблицы имеет некорректную структуру.")
         return Table(tuple(data["columns"]), data["records"])
+    
+    

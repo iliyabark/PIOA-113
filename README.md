@@ -1,8 +1,11 @@
 # PIOA-113
 # Библиотека книг — In-Memory и File База Данных
 
+# Библиотека книг — In-Memory и File База Данных
+
 ## Структура проекта
 
+```
 src/db/
 ├── backend/
 │   ├── __init__.py
@@ -21,6 +24,7 @@ tests/
 ├── __init__.py
 ├── test_file_database.py  # Тесты файловой СУБД
 └── test_memory.py         # Тесты in-memory СУБД
+```
 
 ## Функциональность
 
@@ -34,8 +38,18 @@ tests/
 
 ## Запуск
 
+```
 python -m src.db
+```
 
 ## Запуск тестов
 
+```
 python -m pytest tests/ -v
+```
+
+## Запуск тестов с покрытием
+
+```
+python -m pytest tests/ -v --cov=src --cov-report=term-missing
+```
